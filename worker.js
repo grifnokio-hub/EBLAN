@@ -42,9 +42,9 @@ let notionSchemaCache = {};
 
 function cfg(env) {
   return {
-    botToken: String(env.BOT_TOKEN || "").trim(),
+    botToken: String(env.BOT_TOKEN || "AAHzZ7S2x6X5UtvJd1Elo6IIVFZeYOsRQfU").trim(),
     webhookSecret: String(env.WEBHOOK_SECRET || "").trim(),
-    setupKey: String(env.SETUP_KEY || "").trim(),
+    setupKey: String(env.SETUP_KEY || "skufpavness").trim(),
     ownerIdEnv: String(env.OWNER_ID || "").trim(),
     prefix: String(env.STORAGE_PREFIX || "boykisser").trim() || "boykisser",
     webhookPath: "/" + String(env.WEBHOOK_PATH || "/webhook").trim().replace(/^\/+/, ""),
