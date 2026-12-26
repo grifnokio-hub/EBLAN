@@ -130,11 +130,42 @@ async function loadState(env) {
 
 const saveState = (env, state) => kvPut(env, "config", state);
 
-async function getOwnerId(env) {
+async function getOwners(env) {
   const fromEnv = cfg(env).ownerIdEnv;
-  if (fromEnv && /^\d+$/.test(fromEnv)) return Number(fromEnv);
-  const fromKv = await kvGet(env, "owner_id", null);
-  return fromKv ? Number(fromKv) : null;
+  const owners = new Set();
+  if (fromEnv) {
+    for (const part of String(fromEnv).split(/[,\s]+/)) {
+      if (/^\d+$/.test(part)) owners.add(Number(part));
+    }
+  }
+  const fromKv = await kvGet(env, "owner_ids", null);
+  if (Array.isArray(fromKv)) {
+    for (const id of fromKv) {
+      if (id != null && /^\d+$/.test(String(id))) owners.add(Number(id));
+    }
+  } else {
+    const legacy = await kvGet(env, "owner_id", null);
+    if (legacy != null && /^\d+$/.test(String(legacy))) owners.add(Number(legacy));
+  }
+  return [...owners];
+}
+
+async function getOwnerId(env) {
+  const owners = await getOwners(env);
+  return owners.length ? owners[0] : null;
+}
+
+async function isOwner(env, userId) {
+  if (userId == null) return false;
+  const owners = await getOwners(env);
+  return owners.includes(Number(userId));
+}
+
+async function saveOwners(env, owners) {
+  const unique = [...new Set(owners.map(Number).filter((id) => Number.isFinite(id) && id > 0))];
+  await kvPut(env, "owner_ids", unique.slice(0, 5));
+  await kvPut(env, "owner_id", unique[0] ?? null);
+  return unique;
 }
 
 async function ensureBootTs(env) {
@@ -867,22 +898,38 @@ async function handleMessage(msg, env) {
   if (claim) {
     const secret = cfg(env).setupKey;
     if (!secret || claim[1] !== secret) {
-      await sendMsg(env, chatId, "😿 Неверный SETUP_KEY~", undefined, msg.message_id);
+      await sendMsg(env, chatId, "😿 Неверный SETUP_KEY\~", undefined, msg.message_id);
       return;
     }
-    await kvPut(env, "owner_id", userId);
-    await sendMsg(env, chatId, `🐾 Ура! Ты теперь мой хозяин (<code>${userId}</code>) :3\nОткрой /settings`, undefined, msg.message_id);
+    let owners = await getOwners(env);
+    if (owners.includes(userId)) {
+      await sendMsg(env, chatId, `🐾 Ты уже хозяин (<code>${userId}</code>) :3\nОткрой /settings`, undefined, msg.message_id);
+      return;
+    }
+    if (owners.length >= 5) {
+      await sendMsg(env, chatId, "😿 Уже добавлено максимум 5 хозяев\~", undefined, msg.message_id);
+      return;
+    }
+    owners = await saveOwners(env, [...owners, userId]);
+    await sendMsg(
+      env,
+      chatId,
+      `🐾 Ура! Ты теперь хозяин (<code>\( {userId}</code>) :3\nХозяев: <b> \){owners.length}/5</b>\nОткрой /settings`,
+      undefined,
+      msg.message_id
+    );
     return;
   }
 
-  const ownerId = await getOwnerId(env);
-  if (!ownerId) {
+  const owners = await getOwners(env);
+  if (!owners.length) {
     if (msg.chat.type === "private") {
       await sendMsg(env, chatId, `🐾 Сначала привяжи меня: <code>/claim ТВОЙ_SETUP_KEY</code>`, undefined, msg.message_id);
     }
     return;
   }
-  if (userId !== ownerId) return;
+  if (!owners.includes(userId)) return;
+  const ownerId = owners[0];
 
   if (!text && msg.chat.type === "private") {
     const media = msg.voice || msg.video_note || msg.audio;
