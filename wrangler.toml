@@ -21,7 +21,7 @@ binding = "AI"
 # Обязательно: KV для настроек, баннера и кэша правок
 [[kv_namespaces]]
 binding = "KV"
-id = "ВАШ_KV_NAMESPACE_ID" # ← ВСТАВЬ СЮДА 32-СИМВОЛЬНЫЙ ID ИЗ CLOUDFLARE KV!
+id = "9aef9590181c4daa817bdac48065fa22" # ← ВСТАВЬ СЮДА 32-СИМВОЛЬНЫЙ ID ИЗ CLOUDFLARE KV!
 
 # Опционально (бесплатная SQL-база D1 для /logs и /saved):
 # [[d1_databases]]
