@@ -1,0 +1,29 @@
+name = "eblan"
+main = "worker.js"
+compatibility_date = "2025-12-01"
+
+[vars]
+WEBHOOK_PATH = "/webhook"
+STORAGE_PREFIX = "boykisser"
+DEFAULT_TIMEZONE = "Europe/Moscow"
+DEFAULT_LANG = "Русский"
+OWNER_ID = ""                  # Оставь пустым и привяжись в боте через /claim SETUP_KEY
+LOG_TTL_SECONDS = "259200"     # 3 дня хранения слепков сообщений в KV
+
+# Бесплатный Cron: обновляет Канал-Био и проверяет сайты раз в минуту
+[triggers]
+crons = ["* * * * *"]
+
+# Бесплатный Workers AI (расшифровка ГС Whisper + переводчик)
+[ai]
+binding = "AI"
+
+# Обязательно: KV для настроек, баннера и кэша правок
+[[kv_namespaces]]
+binding = "KV"
+id = "ВАШ_KV_NAMESPACE_ID" # ← ВСТАВЬ СЮДА 32-СИМВОЛЬНЫЙ ID ИЗ CLOUDFLARE KV!
+
+# Опционально (бесплатная SQL-база D1 для /logs и /saved):
+# [[d1_databases]]
+# binding = "DB"
+# database_id = "ВАШ_D1_DATABASE_ID"
