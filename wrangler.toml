@@ -1,0 +1,34 @@
+name = "eblan"
+main = "worker.js"
+compatibility_date = "2025-12-01"
+
+[vars]
+WEBHOOK_PATH = "/webhook"
+STORAGE_PREFIX = "boykisser"
+DEFAULT_TIMEZONE = "Europe/Moscow"
+DEFAULT_LANG = "Русский"
+OWNER_ID = ""                  # Оставь пустым и привяжись в ЛС бота через /claim SETUP_KEY
+LOG_TTL_SECONDS = "259200"     # 3 дня хранения слепков сообщений в KV
+
+# Секреты задаются через `npx wrangler secret put <NAME>` или Dashboard -> Settings -> Variables and Secrets:
+#   BOT_TOKEN      — токен бота от @BotFather (обязательно)
+#   SETUP_KEY      — пароль для /setup и /claim (обязательно)
+#   WEBHOOK_SECRET — случайная строка для защиты вебхука (опционально, но рекомендуется)
+
+# Бесплатный Cron: обновляет Канал-Био и проверяет сайты раз в минуту
+[triggers]
+crons = ["* * * * *"]
+
+# Бесплатный Workers AI (расшифровка ГС Whisper + переводчик)
+[ai]
+binding = "AI"
+
+# Обязательно: KV для настроек, баннера и кэша правок
+[[kv_namespaces]]
+binding = "KV"
+id = "9aef9590181c4daa817bdac48065fa22"
+
+# Опционально (бесплатная SQL-база D1 для /logs и /saved):
+# [[d1_databases]]
+# binding = "DB"
+# database_id = "ВАШ_D1_DATABASE_ID"
